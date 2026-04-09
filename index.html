@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeepSeek AI 对话</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+    body{max-width:600px;margin:0 auto;padding:15px;background:#f5f5f5}
+    .chat{height:70vh;overflow-y:auto;background:white;padding:15px;border-radius:12px;margin-bottom:10px}
+    .msg{margin:8px 0;padding:10px 14px;border-radius:18px;max-width:80%}
+    .user{background:#007aff;color:white;margin-left:auto}
+    .bot{background:#e5e5ea;color:black}
+    #input{width:100%;padding:14px;border-radius:30px;border:1px solid #ddd;font-size:16px}
+    #send{width:100%;margin-top:8px;padding:14px;background:#007aff;color:white;border:none;border-radius:30px;font-size:16px}
+  </style>
+</head>
+<body>
+  <div class="chat" id="chat"></div>
+  <input type="text" id="input" placeholder="输入问题...">
+  <button id="send">发送</button>
+
+  <script>
+    // 这里替换成你自己的 DeepSeek API Key
+    const DEEPSEEK_API_KEY = "sk-9de784ddf5dc4a8b9797a2514ff82674";
+    const chat = document.getElementById('chat');
+    const input = document.getElementById('input');
+    const send = document.getElementById('send');
+
+    async function askAI(prompt) {
+      try {
+        const res = await fetch("https://api.deepseek.com/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${DEEPSEEK_API_KEY}`
+          },
+          body: JSON.stringify({
+            model: "deepseek-chat",
+            messages: [{ role: "user", content: prompt }],
+            temperature: 0.7
+          })
+        });
+        const data = await res.json();
+        return data.choices[0].message.content;
+      } catch (e) {
+        return "请求失败：" + e.toString();
+      }
+    }
+
+    function addMsg(text, isUser = false) {
+      const div = document.createElement('div');
+      div.className = isUser ? 'msg user' : 'msg bot';
+      div.textContent = text;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    send.onclick = async () => {
+      const text = input.value.trim();
+      if (!text) return;
+      addMsg(text, true);
+      input.value = '';
+      const reply = await askAI(text);
+      addMsg(reply);
+    };
+
+    input.addEventListener('keypress', e => {
+      if (e.key === 'Enter') send.click();
+    });
+  </script>
+</body>
+</html>
